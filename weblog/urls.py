@@ -42,8 +42,8 @@ urlpatterns = [
                   # this is urls api
                   path('api-auth/', include('rest_framework.urls')),
                   # this is my apps urls
-                  # path('', include('accounts.urls')),
-                  # path('', include('blogs.urls')),
+                  path('', include('accounts.urls')),
+                  path('', include('blogs.urls')),
                   # this is urls for document api
                   path('swagger.<format>/', schema_view.without_ui(cache_timeout=0), name='schema-json'),
                   path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
