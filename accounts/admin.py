@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-
-from .models import User
+from .models import User, UserManager, UserProfile
 
 
 # Register your models here.
@@ -24,5 +23,12 @@ class CustomUserAdmin(UserAdmin):
         ('Groups', {'fields': ('groups', 'user_permissions')}),
     )
 
+class UserProfileAdmin(admin.ModelAdmin):
+    model = UserProfile
+    list_display = ('first_name', 'phone_number', 'gender',)
+    search_fields = ('first_name', 'phone_number', 'gender')
+    list_filter = ('gender',)
+
 
 admin.site.register(User, CustomUserAdmin)
+admin.site.register(UserProfile, UserProfileAdmin)
