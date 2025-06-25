@@ -37,7 +37,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.email
 
 class UserProfile(models.Model):
-    user = models.ForeignKey('User', on_delete= models.CASCADE, verbose_name= 'کاربر', related_name='user-profile')
+    user = models.ForeignKey('User', on_delete= models.CASCADE, verbose_name= 'کاربر', related_name='user_profile')
     first_name = models.CharField(max_length= 255, verbose_name= 'نام کوچک')
     last_name = models.CharField(max_length= 255, verbose_name= 'نام خانوادگی')
     phone_number = models.CharField(max_length= 11, verbose_name= 'شماره تماس')

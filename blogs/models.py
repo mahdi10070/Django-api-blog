@@ -11,13 +11,16 @@ class Blog(models.Model):
     content = models.TextField(verbose_name = 'متن مقاله')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    slug = models.SlugField(unique=True, verbose_name = 'آدرس')
+    slug = models.SlugField(unique=True, verbose_name = 'آدرس', blank= True, null = True)
 
     def __str__(self):
         return self.title
 
-    def get_absolute_url(self):
-        return reverse('blog:blog-detail', kwargs={'slug': self.slug})
+    def get_absolute_api_url(self):
+        return reverse('api:blogs-detail', kwargs={'slug': self.slug})
+
+    def short_content(self):
+        return f"{self.content[:30]}..."
 
     def save(self, *args, **kwargs):
         self.slug = slugify(self.title)
@@ -38,6 +41,10 @@ class Category(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        self.slug = slugify(self.title)
+        super(Category, self).save(*args, **kwargs)
 
     class Meta:
         verbose_name_plural = 'دسته بندی ها'
