@@ -16,4 +16,7 @@ urlpatterns = [
     path('change-password/', views.ChangePasswordApiView.as_view(), name='change-password'),
     # profile
     path('profile/', views.ProfileApiView.as_view(), name='profile'),
+    # activation email
+    path('activation/<str:token>/', views.ActivationEmailApiView.as_view(), name='activation'),
+    path('activation-resend/', views.ActivationEmailApiView.as_view(), name='activation-resend'),
 ]

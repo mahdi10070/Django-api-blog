@@ -51,13 +51,14 @@ class CustomAuthTokenSerializer(serializers.Serializer):
         if username and password:
             user = authenticate(request=self.context.get('request'),
                                 username=username, password=password)
-
             # The authenticate call simply returns None for is_active=False
             # users. (Assuming the default ModelBackend authentication
             # backend.)
             if not user:
                 msg = _('Unable to log in with provided credentials.')
                 raise serializers.ValidationError(msg, code='authorization')
+            if not user.is_verify:
+                raise serializers.ValidationError({'details' : 'this user is not verify'})
         else:
             msg = _('Must include "username" and "password".')
             raise serializers.ValidationError(msg, code='authorization')
@@ -68,6 +69,8 @@ class CustomAuthTokenSerializer(serializers.Serializer):
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
         data = super().validate(attrs)
+        if not self.user.is_verify:
+            raise serializers.ValidationError({'details': 'this user is not verify'})
         data['email'] = self.user.email
         data['user_id'] = self.user.id
         return data
@@ -92,3 +95,18 @@ class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
         fields = ['id', 'email', 'first_name', 'last_name', 'gender']
+
+
+class ResendEmailActivationSerializer(serializers.Serializer):
+    email = serializers.EmailField(required = True)
+
+    def validate(self, attrs):
+        email = attrs.get('email')
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            raise serializers.ValidationError('user does not exist')
+        if user.is_verify:
+            raise serializers.ValidationError('user has verified and activated')
+        attrs['user'] = user
+        return super().validate(attrs)
