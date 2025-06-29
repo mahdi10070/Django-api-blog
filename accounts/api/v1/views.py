@@ -2,8 +2,14 @@ from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import UserSerializer, CustomAuthTokenSerializer, CustomTokenObtainPairSerializer, \
-    ChangePasswordSerializer, ProfileSerializer, ResendEmailActivationSerializer
+from .serializers import (
+    UserSerializer,
+    CustomAuthTokenSerializer,
+    CustomTokenObtainPairSerializer,
+    ChangePasswordSerializer,
+    ProfileSerializer,
+    ResendEmailActivationSerializer,
+)
 from rest_framework.response import Response
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.authtoken.models import Token
@@ -27,14 +33,16 @@ class RegistrationApiView(generics.GenericAPIView):
         serializer = UserSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            email = serializer.data['email']
-            data = {'detail': f"{email} created successfully"}
-            user = User.objects.get(email = email)
+            email = serializer.data["email"]
+            data = {"detail": f"{email} created successfully"}
+            user = User.objects.get(email=email)
             token = self.get_token_for_user(user)
-            email = EmailMessage(f"http://127.0.0.1:8000/accounts/api/v1/activation-email/{token}",
-                                 f"your token is: {token}",
-                                 "mahdi@gmail.com",
-                                 to=[email], )
+            email = EmailMessage(
+                f"http://127.0.0.1:8000/accounts/api/v1/activation-email/{token}",
+                f"your token is: {token}",
+                "mahdi@gmail.com",
+                to=[email],
+            )
             email.send()
             return Response(data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -44,15 +52,15 @@ class CustomObtainAuthToken(ObtainAuthToken):
     serializer_class = CustomAuthTokenSerializer
 
     def post(self, request, *args, **kwargs):
-        serializer = CustomAuthTokenSerializer(data=request.data, context={'request': request})
+        serializer = CustomAuthTokenSerializer(
+            data=request.data, context={"request": request}
+        )
         serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data['user']
+        user = serializer.validated_data["user"]
         token, created = Token.objects.get_or_create(user=user)
-        return Response({
-            'token': token.key,
-            'email': user.email,
-            'user_id': user.id
-        })
+        return Response(
+            {"token": token.key, "email": user.email, "user_id": user.id}
+        )
 
 
 class CustomDiscardAuthToken(APIView):
@@ -81,12 +89,20 @@ class ChangePasswordApiView(generics.GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             # Check old password
-            if not self.object.check_password(serializer.data.get("old_password")):
-                return Response({"old_password": ["Wrong password."]}, status=status.HTTP_400_BAD_REQUEST)
+            if not self.object.check_password(
+                serializer.data.get("old_password")
+            ):
+                return Response(
+                    {"old_password": ["Wrong password."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             # set_password also hashes the password that the user will get
             self.object.set_password(serializer.data.get("new_password"))
             self.object.save()
-            return Response('dtail : Change Password successfully', status=status.HTTP_200_OK)
+            return Response(
+                "dtail : Change Password successfully",
+                status=status.HTTP_200_OK,
+            )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -112,32 +128,34 @@ class ActivationEmailApiView(generics.GenericAPIView):
         try:
             decode_token = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
         except ExpiredSignatureError:
-            return Response({'details' : 'your token is expired signature'})
+            return Response({"details": "your token is expired signature"})
         except InvalidSignatureError:
-            return Response({'details': 'your token is invalid signature'})
-        user = User.objects.get(id=decode_token.get('user_id'))
+            return Response({"details": "your token is invalid signature"})
+        user = User.objects.get(id=decode_token.get("user_id"))
         if user.is_verify:
-            return Response({'details' : 'your account has verified'})
+            return Response({"details": "your account has verified"})
         else:
             user.is_verify = True
             user.save()
-            return Response({'details': 'your account verified successful'})
-
+            return Response({"details": "your account verified successful"})
 
 
 class ResendActivationEmailApiView(generics.GenericAPIView):
     serializer_class = ResendEmailActivationSerializer
+
     def post(self, request, *args, **kwargs):
-        serializer = ResendEmailActivationSerializer(data = request.data)
-        serializer.is_valid(raise_exception= True)
-        user = serializer.validated_data['user']
+        serializer = ResendEmailActivationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
         token = self.get_token_for_user(user)
-        email = EmailMessage(f"http://127.0.0.1:8000/accounts/api/v1/activation-email/{token}",
-                             f"your token is: {token}",
-                             "mahdi@gmail.com",
-                             to=[user.email], )
+        email = EmailMessage(
+            f"http://127.0.0.1:8000/accounts/api/v1/activation-email/{token}",
+            f"your token is: {token}",
+            "mahdi@gmail.com",
+            to=[user.email],
+        )
         email.send()
-        return Response({'details' : 'email send again'})
+        return Response({"details": "email send again"})
 
     def get_token_for_user(self, user):
         token = RefreshToken.for_user(user)

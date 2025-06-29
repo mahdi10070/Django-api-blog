@@ -8,30 +8,67 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('accounts', '0001_initial'),
+        ("accounts", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='email',
-            field=models.EmailField(max_length=255, unique=True, verbose_name='نام کاربری(ایمیل)'),
+            model_name="user",
+            name="email",
+            field=models.EmailField(
+                max_length=255, unique=True, verbose_name="نام کاربری(ایمیل)"
+            ),
         ),
         migrations.CreateModel(
-            name='UserProfile',
+            name="UserProfile",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('first_name', models.CharField(max_length=255, verbose_name='نام کوچک')),
-                ('last_name', models.CharField(max_length=255, verbose_name='نام خانوادگی')),
-                ('phone_number', models.CharField(max_length=11, verbose_name='شماره تماس')),
-                ('gender', models.CharField(choices=[('Male', 'مرد'), ('Female', 'زن')], verbose_name='جنسیت')),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='user_profile', to=settings.AUTH_USER_MODEL, verbose_name='کاربر')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "first_name",
+                    models.CharField(max_length=255, verbose_name="نام کوچک"),
+                ),
+                (
+                    "last_name",
+                    models.CharField(
+                        max_length=255, verbose_name="نام خانوادگی"
+                    ),
+                ),
+                (
+                    "phone_number",
+                    models.CharField(
+                        max_length=11, verbose_name="شماره تماس"
+                    ),
+                ),
+                (
+                    "gender",
+                    models.CharField(
+                        choices=[("Male", "مرد"), ("Female", "زن")],
+                        verbose_name="جنسیت",
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="user_profile",
+                        to=settings.AUTH_USER_MODEL,
+                        verbose_name="کاربر",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'پروفایل کاربر',
-                'verbose_name_plural': 'پروفایل کاربران',
+                "verbose_name": "پروفایل کاربر",
+                "verbose_name_plural": "پروفایل کاربران",
             },
         ),
     ]

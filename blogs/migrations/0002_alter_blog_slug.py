@@ -6,13 +6,15 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('blogs', '0001_initial'),
+        ("blogs", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='blog',
-            name='slug',
-            field=models.SlugField(blank=True, null=True, unique=True, verbose_name='آدرس'),
+            model_name="blog",
+            name="slug",
+            field=models.SlugField(
+                blank=True, null=True, unique=True, verbose_name="آدرس"
+            ),
         ),
     ]

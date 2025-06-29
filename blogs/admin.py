@@ -1,10 +1,15 @@
 from django.contrib import admin
 from .models import Blog, Category
+
 # Register your models here.
+
 
 class BlogAdmin(admin.ModelAdmin):
     model = Blog
-    list_display = ['title', ]
+    list_display = [
+        "title",
+    ]
+
 
 admin.site.register(Blog, BlogAdmin)
 admin.site.register(Category)
